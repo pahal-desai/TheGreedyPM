@@ -57,6 +57,15 @@ function isCurrent(href: string): boolean {
         <button
           type="button"
           class="search-trigger"
+          data-theme-toggle
+          aria-label="Toggle dark or light theme"
+          aria-pressed="false"
+        >
+          <span data-theme-label>Dark</span>
+        </button>
+        <button
+          type="button"
+          class="search-trigger"
           id="open-search-btn"
           aria-label="Search archive"
         >
@@ -70,6 +79,15 @@ function isCurrent(href: string): boolean {
     </nav>
 
     <div class="nav-actions mobile-only-actions" style="display: none;">
+      <button
+        type="button"
+        class="search-trigger"
+        data-theme-toggle
+        aria-label="Toggle dark or light theme"
+        aria-pressed="false"
+      >
+        <span data-theme-label>Dark</span>
+      </button>
       <a href="/search" class="search-trigger" aria-label="Search archive">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7.5" />
@@ -133,4 +151,30 @@ function isCurrent(href: string): boolean {
       toggle.textContent = expanded ? 'Menu' : 'Close';
     });
   }
+
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  function syncThemeUI(theme: string) {
+    const isDark = theme === 'dark';
+    themeButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(isDark));
+      const label = btn.querySelector('[data-theme-label]');
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+    });
+  }
+
+  const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  syncThemeUI(initialTheme);
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.documentElement.style.colorScheme = next;
+      try {
+        localStorage.setItem('tgpm-theme', next);
+      } catch {}
+      syncThemeUI(next);
+    });
+  });
 </script>

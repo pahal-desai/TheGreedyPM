@@ -399,7 +399,7 @@ dialog.search-modal::backdrop {
 }
 
 mark {
-  background-color: #EBE7D8;
+  background-color: var(--bg-mark);
   color: var(--ink-primary);
   padding: 0 0.15em;
   border-bottom: 1.5px solid var(--accent-red);
