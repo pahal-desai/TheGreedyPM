@@ -3,7 +3,8 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://thegreedypm.org',
+  site: 'https://pahal-desai.github.io',
+  base: '/TheGreedyPM',
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: {
