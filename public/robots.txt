@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pahal.is-a.dev/TheGreedyPM/sitemap-index.xml
