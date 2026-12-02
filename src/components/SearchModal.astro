@@ -1,0 +1,170 @@
+---
+---
+
+<dialog id="archive-search-dialog" class="search-modal" aria-labelledby="search-modal-title">
+  <div class="search-modal__header">
+    <span id="search-modal-title" class="meta-label">
+      ARCHIVE SEARCH &middot; NAMES, EVENTS, DOCUMENTS, DATES, INSTITUTIONS
+    </span>
+    <button type="button" id="close-search-btn" class="btn-editorial" aria-label="Close search">
+      Close [Esc]
+    </button>
+  </div>
+
+  <div class="search-modal__body">
+    <form action="/search" method="get" class="search-input-row" role="search">
+      <label for="modal-search-input" class="sr-only">Search archive</label>
+      <input
+        id="modal-search-input"
+        name="q"
+        type="search"
+        placeholder="Search investigations, names, institutions, dates..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn-editorial">Full Search &rarr;</button>
+    </form>
+
+    <div id="modal-search-meta" class="meta-label" style="margin-bottom: 0.9rem;">
+      Type at least 2 characters to search across all investigations, timeline entries, and primary documents.
+    </div>
+
+    <div id="modal-search-results"></div>
+  </div>
+</dialog>
+
+<script>
+  interface SearchItem {
+    id: string;
+    type: 'Investigation' | 'Timeline Event' | 'Primary Document';
+    title: string;
+    url: string;
+    date: string;
+    category: string;
+    excerpt: string;
+    keywords: string[];
+    content: string;
+  }
+
+  const dialog = document.getElementById('archive-search-dialog') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('open-search-btn');
+  const closeBtn = document.getElementById('close-search-btn');
+  const input = document.getElementById('modal-search-input') as HTMLInputElement | null;
+  const metaEl = document.getElementById('modal-search-meta');
+  const resultsEl = document.getElementById('modal-search-results');
+
+  let indexCache: SearchItem[] | null = null;
+
+  async function loadIndex(): Promise<SearchItem[]> {
+    if (indexCache) return indexCache;
+    try {
+      const res = await fetch('/search-index.json');
+      if (!res.ok) return [];
+      indexCache = (await res.json()) as SearchItem[];
+      return indexCache;
+    } catch {
+      return [];
+    }
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function highlightMatch(text: string, query: string): string {
+    const safeText = escapeHtml(text);
+    const trimmed = query.trim();
+    if (!trimmed) return safeText;
+    const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(${escaped})`, 'ig');
+    return safeText.replace(re, '<mark>$1</mark>');
+  }
+
+  function extractSnippet(item: SearchItem, query: string): string {
+    const q = query.trim().toLowerCase();
+    const haystack = `${item.excerpt} ${item.content}`;
+    const idx = haystack.toLowerCase().indexOf(q);
+    if (idx === -1) return item.excerpt.slice(0, 180);
+    const start = Math.max(0, idx - 65);
+    const end = Math.min(haystack.length, idx + q.length + 115);
+    const prefix = start > 0 ? '...' : '';
+    const suffix = end < haystack.length ? '...' : '';
+    return `${prefix}${haystack.slice(start, end)}${suffix}`;
+  }
+
+  async function runModalSearch(query: string) {
+    if (!metaEl || !resultsEl) return;
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) {
+      metaEl.textContent = 'Type at least 2 characters to search across all investigations, timeline entries, and primary documents.';
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    const items = await loadIndex();
+    const matches = items
+      .filter((item) => {
+        const blob = `${item.title} ${item.date} ${item.category} ${item.keywords.join(' ')} ${item.excerpt} ${item.content}`.toLowerCase();
+        return blob.includes(q);
+      })
+      .slice(0, 12);
+
+    metaEl.textContent = `${matches.length} matching record${matches.length === 1 ? '' : 's'} shown (press Enter for full search)`;
+
+    if (matches.length === 0) {
+      resultsEl.innerHTML = `<p style="font-size: 0.92rem; color: var(--ink-secondary); border-top: 1px solid var(--border-hairline); padding-top: 1rem;">No archived records match "${escapeHtml(query)}".</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = matches
+      .map((item) => {
+        const snippet = extractSnippet(item, query);
+        const external = item.url.startsWith('http');
+        const targetAttr = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `
+          <article style="padding-block: 0.9rem; border-top: 1px solid var(--border-hairline);">
+            <div class="meta-label" style="margin-bottom: 0.3rem;">
+              <span style="color: var(--accent-red);">${escapeHtml(item.type)}</span>
+              &middot; ${escapeHtml(item.category)} &middot; ${escapeHtml(item.date)}
+            </div>
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.3rem;">
+              <a href="${escapeHtml(item.url)}"${targetAttr}>${highlightMatch(item.title, query)}</a>
+            </h3>
+            <p style="font-size: 0.875rem; color: var(--ink-secondary); margin: 0;">
+              ${highlightMatch(snippet, query)}
+            </p>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function openSearch() {
+    if (!dialog) return;
+    dialog.showModal();
+    loadIndex();
+    input?.focus();
+  }
+
+  openBtn?.addEventListener('click', openSearch);
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement)?.tagName;
+    if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+
+  input?.addEventListener('input', () => {
+    runModalSearch(input.value);
+  });
+</script>

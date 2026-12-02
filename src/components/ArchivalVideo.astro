@@ -1,0 +1,37 @@
+---
+export interface Props {
+  youtubeId: string;
+  title: string;
+  caption: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+const { youtubeId, title, caption, sourceLabel, sourceUrl } = Astro.props;
+---
+
+<figure class="media-archive-frame">
+  <div class="media-archive-frame__embed">
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+      title={title}
+      loading="lazy"
+      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+  </div>
+  <figcaption class="media-archive-frame__meta">
+    <span style="font-size: 0.85rem; color: var(--ink-secondary); max-width: 60ch;">
+      {caption}
+    </span>
+    <a
+      href={sourceUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="meta-label"
+      style="color: var(--ink-primary);"
+    >
+      {sourceLabel} &nearr;
+    </a>
+  </figcaption>
+</figure>

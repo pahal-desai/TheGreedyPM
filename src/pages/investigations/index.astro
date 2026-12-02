@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const investigations = (await getCollection('investigations')).sort((a, b) => {
+  const orderA = a.data.featuredOrder ?? 999;
+  const orderB = b.data.featuredOrder ?? 999;
+  if (orderA !== orderB) return orderA - orderB;
+  return b.data.publishedDate.localeCompare(a.data.publishedDate);
+});
+
+const categories = [
+  'All',
+  'Press freedom',
+  'Human rights',
+  'Parliamentary affairs',
+  'Judiciary',
+  'Economic policy',
+  'Student movements',
+  'Political accountability',
+];
+---
+
+<BaseLayout
+  title="Investigations"
+  description="Complete archive of investigative dossiers published by THE GREEDY PM."
+  currentPath="/investigations"
+>
+  <section class="article-header">
+    <div class="container">
+      <div class="meta-label meta-label--accent" style="margin-bottom: 0.85rem;">
+        Investigative Archive &middot; {investigations.length} Dossiers
+      </div>
+      <h1 class="article-title" style="max-width: 20ch;">INVESTIGATIONS</h1>
+      <p class="article-standfirst" style="margin-bottom: 0;">
+        Long-form accountability reports separating established records, attributed reporting,
+        named allegations, and official responses.
+      </p>
+    </div>
+  </section>
+
+  <section class="investigations-band">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter investigations by category">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class={`filter-btn ${idx === 0 ? 'is-active' : ''}`}
+            data-filter-cat={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <ol class="editorial-list" id="investigations-list">
+        {investigations.map((item) => (
+          <li class="editorial-item" data-category={item.data.category}>
+            <div class="editorial-item__meta">
+              <span class="editorial-item__category">{item.data.category}</span>
+              <time class="meta-label" datetime={item.data.publishedDate}>
+                {item.data.publishedDate}
+              </time>
+            </div>
+
+            <div>
+              <h2 class="editorial-item__title">
+                <a href={`/investigations/${item.slug}`}>{item.data.title}</a>
+              </h2>
+              <p class="editorial-item__desc">{item.data.subtitle}</p>
+            </div>
+
+            <div class="editorial-item__right">
+              <span class="meta-label">{item.data.readingTime}</span>
+              <span class="meta-label" style="color: var(--ink-primary);">
+                {item.data.sources.length} Sources
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]');
+  const items = document.querySelectorAll<HTMLLIElement>('#investigations-list .editorial-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-filter-cat') || 'All';
+      buttons.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      items.forEach((li) => {
+        const cat = li.getAttribute('data-category');
+        li.style.display = target === 'All' || cat === target ? '' : 'none';
+      });
+    });
+  });
+</script>

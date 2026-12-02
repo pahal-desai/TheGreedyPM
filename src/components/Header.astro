@@ -1,0 +1,136 @@
+---
+export interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const navItems = [
+  { href: '/investigations', label: 'INVESTIGATIONS' },
+  { href: '/timeline', label: 'TIMELINE' },
+  { href: '/documents', label: 'DOCUMENTS' },
+  { href: '/sources', label: 'SOURCES' },
+  { href: '/about', label: 'ABOUT' },
+];
+
+function isCurrent(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header">
+  <div class="edition-strip">
+    <div class="container edition-strip__inner">
+      <div class="edition-strip__left">
+        <span class="edition-dot" aria-hidden="true"></span>
+        <span>INDEPENDENT INVESTIGATIVE ARCHIVE</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>EST. 2026</span>
+      </div>
+      <div>
+        <span>ARCHIVE RECORD: 2002&ndash;DECEMBER 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container nav-bar">
+    <a href="/" class="masthead-link" aria-label="THE GREEDY PM Home">
+      <span class="masthead-wordmark">THE GREEDY PM</span>
+      <span class="masthead-sub">Power Deserves To Be Questioned</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary Navigation">
+      <ul class="nav-links">
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="search-trigger"
+          id="open-search-btn"
+          aria-label="Search archive"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" />
+            <line x1="16.5" y1="16.5" x2="21.5" y2="21.5" />
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="nav-actions mobile-only-actions" style="display: none;">
+      <a href="/search" class="search-trigger" aria-label="Search archive">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5" />
+          <line x1="16.5" y1="16.5" x2="21.5" y2="21.5" />
+        </svg>
+      </a>
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+      >
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav-drawer" class="mobile-nav-drawer" hidden>
+    <div class="container">
+      <ul class="mobile-nav-list">
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/search">
+            <span>SEARCH ARCHIVE</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<style>
+  @media (max-width: 860px) {
+    .mobile-only-actions {
+      display: flex !important;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (toggle && drawer) {
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      drawer.hidden = expanded;
+      drawer.classList.toggle('is-open', !expanded);
+      toggle.textContent = expanded ? 'Menu' : 'Close';
+    });
+  }
+</script>

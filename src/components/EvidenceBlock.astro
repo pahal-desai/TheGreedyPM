@@ -1,0 +1,50 @@
+---
+export interface Props {
+  type: 'verified' | 'reported' | 'allegation' | 'official' | 'unverified';
+  refId?: string;
+  sourceTitle?: string;
+  sourceUrl?: string;
+}
+
+const { type, refId, sourceTitle, sourceUrl } = Astro.props;
+
+const labels: Record<Props['type'], string> = {
+  verified: 'VERIFIED FACT',
+  reported: 'REPORTED CLAIM',
+  allegation: 'ALLEGATION',
+  official: 'OFFICIAL RESPONSE',
+  unverified: 'UNVERIFIED',
+};
+
+const descriptions: Record<Props['type'], string> = {
+  verified: 'Independently established by official records, court rulings, or primary data',
+  reported: 'Documented by named, credible journalistic reporting',
+  allegation: 'Claim made by a named individual, petitioner, or organisation',
+  official: 'Relevant denial, legal submission, or formal government explanation',
+  unverified: 'Claim not independently corroborated; noted transparently',
+};
+---
+
+<aside class={`evidence-block evidence-block--${type}`} aria-label={labels[type]}>
+  <div class="evidence-block__header">
+    <span class={`evidence-tag evidence-tag--${type}`} title={descriptions[type]}>
+      {labels[type]}
+    </span>
+    {refId && <span class="evidence-block__ref">Evidence {refId}</span>}
+  </div>
+  <div class="evidence-block__body">
+    <slot />
+  </div>
+  {(sourceTitle || sourceUrl) && (
+    <div class="evidence-block__source">
+      Source:{' '}
+      {sourceUrl ? (
+        <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+          {sourceTitle || sourceUrl}
+        </a>
+      ) : (
+        <span>{sourceTitle}</span>
+      )}
+    </div>
+  )}
+</aside>

@@ -1,0 +1,236 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import DocumentaryFigure from '../components/DocumentaryFigure.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  entry: CollectionEntry<'investigations'>;
+  headings: HeadingItem[];
+  relatedEntries: CollectionEntry<'investigations'>[];
+}
+
+const { entry, headings, relatedEntries } = Astro.props;
+const { data } = entry;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const badgeClassMap: Record<string, string> = {
+  'VERIFIED FACT': 'evidence-tag--verified',
+  'REPORTED CLAIM': 'evidence-tag--reported',
+  'ALLEGATION': 'evidence-tag--allegation',
+  'OFFICIAL RESPONSE': 'evidence-tag--official',
+  'UNVERIFIED': 'evidence-tag--unverified',
+};
+
+const sourceById = new Map(data.sources.map((s) => [s.id, s]));
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.subtitle}
+  ogType="article"
+  publishedTime={data.publishedDate}
+  currentPath={`/investigations/${entry.slug}`}
+>
+  <article>
+    <!-- 1-4. Category, Date, Headline, Editorial Intro, Author/Source Info -->
+    <header class="article-header">
+      <div class="container">
+        <div class="article-kicker">
+          <span class="meta-label meta-label--accent">{data.category}</span>
+          <span class="meta-label" aria-hidden="true">&middot;</span>
+          <time class="meta-label" datetime={data.publishedDate}>
+            Published {data.publishedDate}
+          </time>
+          {data.updatedDate && (
+            <>
+              <span class="meta-label" aria-hidden="true">&middot;</span>
+              <span class="meta-label">Updated {data.updatedDate}</span>
+            </>
+          )}
+          <span class="meta-label" aria-hidden="true">&middot;</span>
+          <span class="meta-label">{data.readingTime}</span>
+        </div>
+
+        <h1 class="article-title">{data.title}</h1>
+        <p class="article-standfirst">{data.subtitle}</p>
+
+        <div class="article-byline-bar">
+          <div class="article-byline-group">
+            <span class="meta-label">By {data.author}</span>
+            <span class="meta-label">
+              {data.sources.length} Verified Source{data.sources.length === 1 ? '' : 's'}
+            </span>
+            <span class="meta-label">
+              {data.evidenceLedger.length} Classified Claim{data.evidenceLedger.length === 1 ? '' : 's'}
+            </span>
+          </div>
+          <a href="#complete-sources" class="meta-label" style="color: var(--ink-primary);">
+            Jump to Source Index &darr;
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 5. Main Documentary Photograph -->
+    <div class="article-hero-figure">
+      <div class="container">
+        <DocumentaryFigure
+          slug={data.photoSlug}
+          caption={data.photoCaption}
+          alt={data.photoCaption}
+          priority={true}
+        />
+      </div>
+    </div>
+
+    <!-- 6 & 7. Article Contents Sidebar + Long-form Reporting -->
+    <div class="container">
+      <div class="article-layout">
+        <aside class="article-sidebar" aria-label="Dossier navigation and metadata">
+          {tocHeadings.length > 0 && (
+            <div class="sidebar-section">
+              <div class="sidebar-heading">Article Contents</div>
+              <nav aria-label="Article table of contents">
+                <ul class="toc-list">
+                  {tocHeadings.map((h) => (
+                    <li style={h.depth === 3 ? 'padding-left: 0.75rem;' : undefined}>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))}
+                  <li><a href="#evidence-ledger">Evidence &amp; Document References</a></li>
+                  <li><a href="#complete-sources">Complete Source List</a></li>
+                </ul>
+              </nav>
+            </div>
+          )}
+
+          {data.institutions.length > 0 && (
+            <div class="sidebar-section">
+              <div class="sidebar-heading">Institutions Examined</div>
+              <ul style="list-style: none; margin: 0; padding: 0; font-size: 0.84rem; color: var(--ink-secondary); line-height: 1.55;">
+                {data.institutions.map((inst) => (
+                  <li style="padding-block: 0.2rem; border-bottom: 1px solid var(--border-hairline);">
+                    {inst}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div class="sidebar-evidence-summary">
+            <strong style="display: block; color: var(--ink-primary); margin-bottom: 0.35rem;">
+              EVIDENCE CLASSIFICATION
+            </strong>
+            This report separates Verified Facts, Reported Claims, Named Allegations, Official Responses, and Unverified Claims.
+          </div>
+        </aside>
+
+        <div class="article-prose">
+          {data.correctionNote && (
+            <aside class="evidence-block evidence-block--official" style="margin-top: 0;">
+              <div class="evidence-block__header">
+                <span class="evidence-tag evidence-tag--official">EDITORIAL NOTE &amp; CORRECTION</span>
+              </div>
+              <div class="evidence-block__body">
+                <p>{data.correctionNote}</p>
+              </div>
+            </aside>
+          )}
+          <slot />
+        </div>
+      </div>
+
+      <!-- 8. Evidence and Document References -->
+      {data.evidenceLedger.length > 0 && (
+        <section id="evidence-ledger" class="dossier-section" aria-labelledby="evidence-ledger-heading">
+          <div class="meta-label" style="margin-bottom: 0.4rem;">Evidentiary Audit</div>
+          <h2 id="evidence-ledger-heading" class="dossier-section__title">
+            Evidence &amp; Document References
+          </h2>
+          <ol class="evidence-ledger">
+            {data.evidenceLedger.map((ev) => {
+              const src = sourceById.get(ev.sourceId);
+              return (
+                <li>
+                  <span class="meta-label" style="color: var(--ink-primary);">[{ev.id}]</span>
+                  <span>
+                    <span class={`evidence-tag ${badgeClassMap[ev.classification] || ''}`}>
+                      {ev.classification}
+                    </span>
+                  </span>
+                  <div>
+                    <div>{ev.summary}</div>
+                    {src && (
+                      <div class="meta-label" style="margin-top: 0.35rem;">
+                        Ref:{' '}
+                        <a href={src.url} target="_blank" rel="noopener noreferrer" style="color: var(--ink-primary);">
+                          {src.publication} &mdash; {src.headline} ({src.date})
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      <!-- 9. Related Investigations -->
+      {relatedEntries.length > 0 && (
+        <section class="dossier-section" aria-labelledby="related-heading">
+          <div class="meta-label" style="margin-bottom: 0.4rem;">Connected Dossiers</div>
+          <h2 id="related-heading" class="dossier-section__title">Related Investigations</h2>
+          <div class="related-grid">
+            {relatedEntries.map((rel) => (
+              <article class="related-card">
+                <div class="meta-label">
+                  <span style="color: var(--accent-red);">{rel.data.category}</span> &middot;{' '}
+                  {rel.data.publishedDate}
+                </div>
+                <h3>
+                  <a href={`/investigations/${rel.slug}`}>{rel.data.title}</a>
+                </h3>
+                <p>{rel.data.subtitle}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- 10. Complete Source List -->
+      {data.sources.length > 0 && (
+        <section id="complete-sources" class="dossier-section" aria-labelledby="sources-heading">
+          <div class="meta-label" style="margin-bottom: 0.4rem;">Primary &amp; Secondary Citations</div>
+          <h2 id="sources-heading" class="dossier-section__title">Complete Source List</h2>
+          <ol class="source-table-list">
+            {data.sources.map((src) => (
+              <li class="source-table-item" id={`source-${src.id}`}>
+                <div>
+                  <div class="source-item__headline">
+                    <a href={src.url} target="_blank" rel="noopener noreferrer">
+                      {src.headline}
+                    </a>
+                  </div>
+                  <div class="source-item__meta">
+                    <span>Publication: {src.publication}</span>
+                    <span>Date: {src.date}</span>
+                    {src.author && <span>Author: {src.author}</span>}
+                    <span>Type: {src.sourceType}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  </article>
+</BaseLayout>

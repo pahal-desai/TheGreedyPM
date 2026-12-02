@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import photoCredits from '../data/photoCredits.json';
+
+export interface Props {
+  slug: string;
+  caption: string;
+  alt: string;
+  priority?: boolean;
+}
+
+const { slug, caption, alt, priority = false } = Astro.props;
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const imageMeta = images[`../assets/photos/${slug}.jpg`]?.default;
+
+const creditsMap = photoCredits as Record<
+  string,
+  {
+    artist: string;
+    license: string;
+    licenseUrl?: string;
+    commonsUrl: string;
+    date?: string;
+  }
+>;
+const credit = creditsMap[slug];
+---
+
+<figure class="doc-figure">
+  <div class="doc-figure__frame">
+    {imageMeta ? (
+      <Image
+        src={imageMeta}
+        alt={alt}
+        widths={[640, 1024, 1400]}
+        sizes="(max-width: 768px) 100vw, 1180px"
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+      />
+    ) : (
+      <div style="padding: 3rem; text-align: center;" class="meta-label">
+        Documentary photograph missing: {slug}
+      </div>
+    )}
+  </div>
+  <figcaption class="doc-figure__caption">
+    {caption}
+    {credit && (
+      <span class="doc-figure__credit">
+        Photograph: {credit.artist} &middot; License: {credit.license} &middot;{' '}
+        <a href={credit.commonsUrl} target="_blank" rel="noopener noreferrer">
+          Archival Record &nearr;
+        </a>
+      </span>
+    )}
+  </figcaption>
+</figure>

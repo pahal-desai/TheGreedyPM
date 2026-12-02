@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import InvestigationLayout from '../../layouts/InvestigationLayout.astro';
+import EvidenceBlock from '../../components/EvidenceBlock.astro';
+import ArchivalVideo from '../../components/ArchivalVideo.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('investigations');
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry, allEntries: entries },
+  }));
+}
+
+const { entry, allEntries } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const relatedEntries = entry.data.relatedSlugs
+  .map((slug) => allEntries.find((e) => e.slug === slug))
+  .filter((e): e is NonNullable<typeof e> => Boolean(e))
+  .slice(0, 3);
+---
+
+<InvestigationLayout entry={entry} headings={headings} relatedEntries={relatedEntries}>
+  <Content components={{ EvidenceBlock, ArchivalVideo }} />
+</InvestigationLayout>

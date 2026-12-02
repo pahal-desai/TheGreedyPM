@@ -1,16 +1,220 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DocumentaryFigure from '../components/DocumentaryFigure.astro';
+
+const allInvestigations = await getCollection('investigations');
+
+const flagship = allInvestigations.find(
+  (entry) => entry.slug === 'who-watches-the-people-in-power'
+);
+
+const latestInvestigations = allInvestigations
+  .filter((entry) => entry.slug !== 'who-watches-the-people-in-power')
+  .sort((a, b) => {
+    const orderA = a.data.featuredOrder ?? 999;
+    const orderB = b.data.featuredOrder ?? 999;
+    if (orderA !== orderB) return orderA - orderB;
+    return b.data.publishedDate.localeCompare(a.data.publishedDate);
+  });
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>THE GREEDY PM — Independent Investigative Archive</title>
-  </head>
-  <body>
-    <main>
-      <h1>THE GREEDY PM</h1>
-      <p>Independent Investigative Archive. Initializing.</p>
-    </main>
-  </body>
-</html>
+
+<BaseLayout title="THE GREEDY PM" currentPath="/">
+  <!-- Hero Section -->
+  <section class="hero-editorial">
+    <div class="container">
+      <div class="hero-kicker-row">
+        <span class="meta-label meta-label--accent">EDITION NO. 01 &middot; PUBLIC RECORD &amp; INSTITUTIONAL SCRUTINY</span>
+        <span class="meta-label">DECEMBER 2026 &middot; NEW DELHI &amp; ARCHIVAL DESK</span>
+      </div>
+
+      <h1 class="hero-headline">POWER DESERVES TO BE QUESTIONED.</h1>
+
+      <div class="hero-subgrid">
+        <p class="hero-support">
+          An independent archive documenting controversies, allegations, political decisions and
+          questions of accountability surrounding India&rsquo;s political leadership.
+        </p>
+
+        <div class="hero-imprint">
+          <strong>THE GREEDY PM</strong>
+          <span>INDEPENDENT INVESTIGATIVE ARCHIVE</span>
+          <span>EST. 2026</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Investigation -->
+  <section class="featured-band" aria-labelledby="featured-heading">
+    <div class="container">
+      <div class="section-bar">
+        <span class="meta-label meta-label--accent">Featured Investigation</span>
+        <span class="meta-label">
+          {flagship ? `${flagship.data.readingTime} · ${flagship.data.publishedDate}` : 'Flagship Dossier'}
+        </span>
+      </div>
+
+      <div class="featured-grid">
+        <div>
+          <div class="meta-label" style="margin-bottom: 0.5rem;">
+            {flagship?.data.category ?? 'Political accountability'}
+          </div>
+          <h2 id="featured-heading" class="featured-headline">
+            <a href="/investigations/who-watches-the-people-in-power">
+              WHO WATCHES THE PEOPLE IN POWER?
+            </a>
+          </h2>
+          <p class="featured-subheading">
+            From press freedom and political accountability to parliamentary controversies and
+            institutional independence.
+          </p>
+
+          <div class="featured-meta-bar">
+            <span class="meta-label">
+              {flagship ? `${flagship.data.sources.length} Verified Citations` : 'Primary Record'}
+            </span>
+            <span class="meta-label">2002&ndash;December 2026 Span</span>
+            <span class="meta-label">4-Tier Evidence Standard</span>
+          </div>
+
+          <p style="font-size: 0.98rem; line-height: 1.68; color: var(--ink-primary); margin-bottom: 1.5rem; max-width: 54ch;">
+            Across more than two decades of state and national executive power, questions surrounding
+            unscripted press access, parliamentary procedure, regulatory autonomy, electoral financing,
+            and judicial oversight have defined India&rsquo;s accountability debate. This flagship
+            archive traces the verifiable record&mdash;separating established facts, judicial
+            conclusions, named allegations, and formal government defences.
+          </p>
+
+          <a href="/investigations/who-watches-the-people-in-power" class="btn-editorial btn-editorial--accent">
+            Read the Flagship Investigation &rarr;
+          </a>
+        </div>
+
+        <div>
+          <DocumentaryFigure
+            slug="featured-parliament"
+            caption="Sansad Bhavan (Parliament House complex) in New Delhi, where constitutional amendments, delimitation legislation, and parliamentary accountability debates are adjudicated."
+            alt="Facade of Parliament House (Sansad Bhavan) in New Delhi"
+            priority={true}
+          />
+        </div>
+      </div>
+
+      <!-- Evidence Classification Legend -->
+      <div class="evidence-legend-strip" aria-label="Evidence Classification System">
+        <div class="evidence-legend-cell">
+          <span class="evidence-tag evidence-tag--verified">VERIFIED FACT</span>
+          <p>Independently established by official records, court verdicts, or primary data.</p>
+        </div>
+        <div class="evidence-legend-cell">
+          <span class="evidence-tag evidence-tag--reported">REPORTED CLAIM</span>
+          <p>Documented in attributed reporting by independent newsrooms or watchdogs.</p>
+        </div>
+        <div class="evidence-legend-cell">
+          <span class="evidence-tag evidence-tag--allegation">ALLEGATION</span>
+          <p>Claim advanced by named petitioners, witnesses, legislators, or organisations.</p>
+        </div>
+        <div class="evidence-legend-cell">
+          <span class="evidence-tag evidence-tag--official">OFFICIAL RESPONSE</span>
+          <p>Formal denial, counter-affidavit, ministry statement, or executive explanation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Investigations -->
+  <section class="investigations-band" aria-labelledby="latest-heading">
+    <div class="container">
+      <div class="section-bar">
+        <div>
+          <span class="meta-label meta-label--accent" style="display: block; margin-bottom: 0.25rem;">
+            Investigative Dossiers
+          </span>
+          <h2 id="latest-heading" style="font-size: clamp(1.75rem, 3vw, 2.35rem);">
+            Latest Investigations
+          </h2>
+        </div>
+        <a href="/investigations" class="meta-label" style="color: var(--ink-primary);">
+          View Full Archive ({allInvestigations.length}) &rarr;
+        </a>
+      </div>
+
+      <ol class="editorial-list">
+        {latestInvestigations.map((item) => (
+          <li class="editorial-item">
+            <div class="editorial-item__meta">
+              <span class="editorial-item__category">{item.data.category}</span>
+              <time class="meta-label" datetime={item.data.publishedDate}>
+                {item.data.publishedDate}
+              </time>
+            </div>
+
+            <div>
+              <h3 class="editorial-item__title">
+                <a href={`/investigations/${item.slug}`}>{item.data.title}</a>
+              </h3>
+              <p class="editorial-item__desc">{item.data.subtitle}</p>
+            </div>
+
+            <div class="editorial-item__right">
+              <span class="meta-label">{item.data.readingTime}</span>
+              <span class="meta-label" style="color: var(--ink-primary);">
+                {item.data.sources.length} Sources
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Dark Archival Ledger Band -->
+  <section class="archive-band-dark" aria-labelledby="archive-tools-heading">
+    <div class="container">
+      <div class="section-bar" style="border-bottom-color: var(--border-dark);">
+        <span class="meta-label">Primary Record &amp; Navigation</span>
+        <span class="meta-label">Public Verification Tools</span>
+      </div>
+
+      <h2 id="archive-tools-heading" style="font-size: clamp(1.85rem, 3.2vw, 2.5rem); margin-bottom: 2rem; max-width: 24ch;">
+        Examine the record across two decades.
+      </h2>
+
+      <div class="archive-columns">
+        <div class="archive-col">
+          <div class="meta-label">01 &middot; Chronology</div>
+          <h3 style="font-size: 1.4rem; margin-top: 0.45rem;">
+            <a href="/timeline" style="text-decoration: none;">2002&ndash;2026 Timeline &rarr;</a>
+          </h3>
+          <p>
+            Chronological index of judicial orders, parliamentary votes, student mobilisations,
+            regulatory filings, and press freedom flashpoints, filterable by domain.
+          </p>
+        </div>
+
+        <div class="archive-col">
+          <div class="meta-label">02 &middot; Primary Sources</div>
+          <h3 style="font-size: 1.4rem; margin-top: 0.45rem;">
+            <a href="/documents" style="text-decoration: none;">Document Library &rarr;</a>
+          </h3>
+          <p>
+            Direct references to Supreme Court judgments, Constitution Amendment bills, US DOJ
+            and SEC filings, RBI reports, and official ministry statements.
+          </p>
+        </div>
+
+        <div class="archive-col">
+          <div class="meta-label">03 &middot; Editorial Standards</div>
+          <h3 style="font-size: 1.4rem; margin-top: 0.45rem;">
+            <a href="/about" style="text-decoration: none;">Charter &amp; Methodology &rarr;</a>
+          </h3>
+          <p>
+            How THE GREEDY PM distinguishes corroborated facts from unverified claims, attributes
+            every assertion to named records, and publishes transparent corrections.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
