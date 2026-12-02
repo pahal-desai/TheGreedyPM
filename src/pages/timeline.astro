@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TIMELINE_CATEGORIES, timelineEntries } from '../data/timeline';
+
+const badgeClassMap: Record<string, string> = {
+  'VERIFIED FACT': 'evidence-tag--verified',
+  'REPORTED CLAIM': 'evidence-tag--reported',
+  'ALLEGATION': 'evidence-tag--allegation',
+  'OFFICIAL RESPONSE': 'evidence-tag--official',
+};
+
+const sortedChronological = [...timelineEntries].sort((a, b) => a.date.localeCompare(b.date));
+---
+
+<BaseLayout
+  title="Chronological Timeline (2002–2026)"
+  description="Interactive chronological archive of major political, judicial, economic, and press-freedom events from 2002 through December 2026."
+  currentPath="/timeline"
+>
+  <section class="article-header">
+    <div class="container">
+      <div class="meta-label meta-label--accent" style="margin-bottom: 0.85rem;">
+        Chronological Record &middot; {sortedChronological.length} Key Milestones
+      </div>
+      <h1 class="article-title" style="max-width: 22ch;">TIMELINE: 2002&ndash;DECEMBER 2026</h1>
+      <p class="article-standfirst" style="margin-bottom: 0;">
+        Twenty-four years of documented court orders, parliamentary proceedings, policy shocks,
+        street mobilisations, and media accountability milestones. Every entry links directly to
+        its underlying dossier.
+      </p>
+    </div>
+  </section>
+
+  <section class="investigations-band">
+    <div class="container">
+      <div
+        style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem;"
+      >
+        <span class="meta-label" id="timeline-count">
+          Showing all {sortedChronological.length} milestones (2002 &rarr; December 2026)
+        </span>
+        <button type="button" id="timeline-order-toggle" class="btn-editorial">
+          Order: Chronological (2002 &rarr; 2026)
+        </button>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter timeline by category">
+        <button type="button" class="filter-btn is-active" data-tl-filter="All">All Categories</button>
+        {TIMELINE_CATEGORIES.map((category) => (
+          <button type="button" class="filter-btn" data-tl-filter={category}>
+            {category}
+          </button>
+        ))}
+      </div>
+
+      <ol class="timeline-spine" id="timeline-list">
+        {sortedChronological.map((entry) => (
+          <li
+            class="timeline-node"
+            data-category={entry.category}
+            data-date={entry.date}
+          >
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-content">
+              <div class="timeline-meta">
+                <time class="meta-label" datetime={entry.date} style="color: var(--ink-primary); font-weight: 600;">
+                  {entry.displayDate}
+                </time>
+                <span class="meta-label" style="color: var(--accent-red);">{entry.category}</span>
+                <span class={`evidence-tag ${badgeClassMap[entry.classification] || ''}`}>
+                  {entry.classification}
+                </span>
+              </div>
+
+              <h2 class="timeline-heading">
+                <a href={`/investigations/${entry.investigationSlug}`}>{entry.title}</a>
+              </h2>
+
+              <p class="timeline-summary">{entry.summary}</p>
+
+              <div class="timeline-footer">
+                <span class="meta-label">
+                  Institutions: {entry.institutions.join(', ')}
+                </span>
+                <a href={`/investigations/${entry.investigationSlug}`} class="meta-label" style="color: var(--ink-primary);">
+                  Read Dossier: {entry.investigationTitle} &rarr;
+                </a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .timeline-spine {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    border-left: 1px solid var(--border-hairline);
+    position: relative;
+  }
+
+  .timeline-node {
+    position: relative;
+    padding-bottom: 2.25rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .timeline-node:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .timeline-marker {
+    position: absolute;
+    left: calc(-1.75rem - 4px);
+    top: 0.35rem;
+    width: 7px;
+    height: 7px;
+    background-color: var(--ink-primary);
+    border: 1px solid var(--bg-paper);
+  }
+
+  .timeline-node[data-category='Press freedom'] .timeline-marker,
+  .timeline-node[data-category='Parliamentary affairs'] .timeline-marker {
+    background-color: var(--accent-red);
+  }
+
+  .timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .timeline-heading {
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    line-height: 1.18;
+    margin-bottom: 0.6rem;
+    max-width: 56ch;
+  }
+
+  .timeline-heading a {
+    text-decoration: none;
+  }
+
+  .timeline-heading a:hover {
+    color: var(--accent-red);
+  }
+
+  .timeline-summary {
+    font-size: 0.965rem;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    max-width: 68ch;
+    margin-bottom: 0.85rem;
+  }
+
+  .timeline-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+  }
+</style>
+
+<script>
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-tl-filter]');
+  const list = document.getElementById('timeline-list');
+  const countEl = document.getElementById('timeline-count');
+  const orderBtn = document.getElementById('timeline-order-toggle');
+
+  let activeFilter = 'All';
+  let ascending = true;
+
+  function renderTimelineState() {
+    if (!list) return;
+    const nodes = Array.from(list.querySelectorAll<HTMLLIElement>('.timeline-node'));
+    nodes.sort((a, b) => {
+      const da = a.getAttribute('data-date') || '';
+      const db = b.getAttribute('data-date') || '';
+      return ascending ? da.localeCompare(db) : db.localeCompare(da);
+    });
+    nodes.forEach((n) => list.appendChild(n));
+
+    let visible = 0;
+    nodes.forEach((n) => {
+      const cat = n.getAttribute('data-category');
+      const show = activeFilter === 'All' || cat === activeFilter;
+      n.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    if (countEl) {
+      const dirText = ascending ? '2002 → December 2026' : 'December 2026 → 2002';
+      countEl.textContent = `Showing ${visible} milestone${visible === 1 ? '' : 's'} (${dirText})`;
+    }
+    if (orderBtn) {
+      orderBtn.textContent = ascending
+        ? 'Order: Chronological (2002 → 2026)'
+        : 'Order: Reverse Chronological (2026 → 2002)';
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.getAttribute('data-tl-filter') || 'All';
+      filterBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      renderTimelineState();
+    });
+  });
+
+  orderBtn?.addEventListener('click', () => {
+    ascending = !ascending;
+    renderTimelineState();
+  });
+</script>

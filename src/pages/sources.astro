@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const investigations = await getCollection('investigations');
+
+interface ConsolidatedSource {
+  url: string;
+  publication: string;
+  headline: string;
+  date: string;
+  author?: string;
+  sourceType: string;
+  citedIn: { slug: string; title: string }[];
+}
+
+const sourceMap = new Map<string, ConsolidatedSource>();
+
+for (const inv of investigations) {
+  for (const src of inv.data.sources) {
+    const existing = sourceMap.get(src.url);
+    if (existing) {
+      if (!existing.citedIn.some((c) => c.slug === inv.slug)) {
+        existing.citedIn.push({ slug: inv.slug, title: inv.data.title });
+      }
+    } else {
+      sourceMap.set(src.url, {
+        url: src.url,
+        publication: src.publication,
+        headline: src.headline,
+        date: src.date,
+        author: src.author,
+        sourceType: src.sourceType,
+        citedIn: [{ slug: inv.slug, title: inv.data.title }],
+      });
+    }
+  }
+}
+
+const consolidatedSources = Array.from(sourceMap.values()).sort((a, b) =>
+  b.date.localeCompare(a.date)
+);
+
+const sourceTypes = Array.from(new Set(consolidatedSources.map((s) => s.sourceType))).sort();
+---
+
+<BaseLayout
+  title="Master Sources Archive"
+  description="Complete verified citation index across all investigations published by THE GREEDY PM."
+  currentPath="/sources"
+>
+  <section class="article-header">
+    <div class="container">
+      <div class="meta-label meta-label--accent" style="margin-bottom: 0.85rem;">
+        Verification Ledger &middot; {consolidatedSources.length} Unique Citations
+      </div>
+      <h1 class="article-title" style="max-width: 22ch;">VERIFIED SOURCES</h1>
+      <p class="article-standfirst" style="margin-bottom: 0;">
+        Every factual assertion across THE GREEDY PM links to an inspectable public record,
+        judicial judgment, parliamentary tracker, regulatory disclosure, or attributed report.
+      </p>
+    </div>
+  </section>
+
+  <section class="investigations-band">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter sources by type">
+        <button type="button" class="filter-btn is-active" data-src-filter="All">
+          All Types ({consolidatedSources.length})
+        </button>
+        {sourceTypes.map((type) => (
+          <button type="button" class="filter-btn" data-src-filter={type}>
+            {type}
+          </button>
+        ))}
+      </div>
+
+      <ol class="source-table-list" id="master-sources-list">
+        {consolidatedSources.map((src) => (
+          <li class="source-table-item" data-src-type={src.sourceType}>
+            <div>
+              <div class="source-item__headline">
+                <a href={src.url} target="_blank" rel="noopener noreferrer">
+                  {src.headline}
+                </a>
+              </div>
+              <div class="source-item__meta">
+                <span>Publication: {src.publication}</span>
+                <span>Date: {src.date}</span>
+                {src.author && <span>Author: {src.author}</span>}
+                <span>Type: {src.sourceType}</span>
+              </div>
+              <div class="meta-label" style="margin-top: 0.45rem;">
+                Referenced in:{' '}
+                {src.citedIn.map((c, idx) => (
+                  <>
+                    {idx > 0 && ' · '}
+                    <a href={`/investigations/${c.slug}`} style="color: var(--ink-primary);">
+                      {c.title}
+                    </a>
+                  </>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-src-filter]');
+  const rows = document.querySelectorAll<HTMLLIElement>('#master-sources-list .source-table-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-src-filter') || 'All';
+      buttons.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      rows.forEach((row) => {
+        const type = row.getAttribute('data-src-type');
+        row.style.display = target === 'All' || type === target ? '' : 'none';
+      });
+    });
+  });
+</script>

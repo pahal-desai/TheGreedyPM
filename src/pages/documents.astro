@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DOCUMENT_TYPES, primaryDocuments } from '../data/documents';
+
+const sortedDocs = [...primaryDocuments].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<BaseLayout
+  title="Primary Document Library"
+  description="Archive of verified primary materials: Supreme Court judgments, parliamentary bills, DOJ and SEC filings, SEBI orders, and archival broadcast records."
+  currentPath="/documents"
+>
+  <section class="article-header">
+    <div class="container">
+      <div class="meta-label meta-label--accent" style="margin-bottom: 0.85rem;">
+        Primary Archive &middot; {sortedDocs.length} Verified Records
+      </div>
+      <h1 class="article-title" style="max-width: 22ch;">DOCUMENT LIBRARY</h1>
+      <p class="article-standfirst" style="margin-bottom: 0;">
+        Original Supreme Court judgments, parliamentary legislative summaries, federal criminal and
+        regulatory filings, official press briefings, and peer-reviewed research. No documents are
+        fabricated or altered; download links appear strictly where direct official PDFs exist.
+      </p>
+    </div>
+  </section>
+
+  <section class="investigations-band">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter documents by type">
+        <button type="button" class="filter-btn is-active" data-doc-filter="All">All Types</button>
+        {DOCUMENT_TYPES.map((type) => (
+          <button type="button" class="filter-btn" data-doc-filter={type}>
+            {type}
+          </button>
+        ))}
+      </div>
+
+      <ol class="doc-archive-list" id="documents-list">
+        {sortedDocs.map((doc, idx) => (
+          <li class="doc-archive-row" data-doc-type={doc.docType}>
+            <div class="doc-archive-row__index">
+              <span class="meta-label" style="color: var(--accent-red); display: block; margin-bottom: 0.35rem;">
+                DOC-{String(idx + 1).padStart(2, '0')}
+              </span>
+              <time class="meta-label" datetime={doc.date}>{doc.date}</time>
+              <span class="meta-label" style="display: block; margin-top: 0.35rem; color: var(--ink-primary);">
+                {doc.docType}
+              </span>
+            </div>
+
+            <div class="doc-archive-row__main">
+              <div class="meta-label" style="margin-bottom: 0.35rem;">
+                Institution / Author: {doc.institution}
+              </div>
+              <h2 class="doc-archive-row__title">
+                <a href={doc.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {doc.title}
+                </a>
+              </h2>
+              <p class="doc-archive-row__desc">{doc.explanation}</p>
+              <div class="meta-label">
+                Cited in:{' '}
+                <a href={`/investigations/${doc.relatedInvestigationSlug}`} style="color: var(--ink-primary);">
+                  {doc.relatedInvestigationTitle} &rarr;
+                </a>
+              </div>
+            </div>
+
+            <div class="doc-archive-row__actions">
+              <a
+                href={doc.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-editorial"
+              >
+                Original Record &nearr;
+              </a>
+              {doc.downloadUrl && (
+                <a
+                  href={doc.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-editorial btn-editorial--accent"
+                >
+                  Official PDF &darr;
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .doc-archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .doc-archive-row {
+    display: grid;
+    grid-template-columns: 190px 1fr 195px;
+    gap: 1.5rem;
+    padding-block: 1.65rem;
+    border-bottom: 1px solid var(--border-hairline);
+    align-items: start;
+  }
+
+  .doc-archive-row__title {
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    line-height: 1.2;
+    margin-bottom: 0.55rem;
+  }
+
+  .doc-archive-row__title a {
+    text-decoration: none;
+  }
+
+  .doc-archive-row__title a:hover {
+    color: var(--accent-red);
+  }
+
+  .doc-archive-row__desc {
+    font-size: 0.94rem;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+    max-width: 66ch;
+    margin-bottom: 0.75rem;
+  }
+
+  .doc-archive-row__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  @media (max-width: 900px) {
+    .doc-archive-row {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    .doc-archive-row__actions {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-doc-filter]');
+  const rows = document.querySelectorAll<HTMLLIElement>('#documents-list .doc-archive-row');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-doc-filter') || 'All';
+      buttons.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      rows.forEach((row) => {
+        const type = row.getAttribute('data-doc-type');
+        row.style.display = target === 'All' || type === target ? '' : 'none';
+      });
+    });
+  });
+</script>
