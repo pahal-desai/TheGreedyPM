@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Record Not Found" currentPath="/404">
+  <section class="hero-editorial">
+    <div class="container">
+      <div class="meta-label meta-label--accent" style="margin-bottom: 1rem;">
+        HTTP 404 &middot; Archive Index
+      </div>
+      <h1 class="hero-headline" style="font-size: clamp(2.25rem, 5vw, 4rem);">
+        RECORD NOT FOUND.
+      </h1>
+      <p class="hero-support" style="margin-bottom: 2rem;">
+        The requested dossier or archival URL does not exist at this address. Examine the full
+        index of investigations or query the search archive below.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+        <a href="/" class="btn-editorial btn-editorial--accent">Return to Front Page &rarr;</a>
+        <a href="/investigations" class="btn-editorial">All Investigations</a>
+        <a href="/search" class="btn-editorial">Search Archive</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

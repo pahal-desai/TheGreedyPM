@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Search the Archive"
+  description="Full-text search across names, events, investigations, political institutions, primary documents, and dates."
+  currentPath="/search"
+>
+  <section class="article-header">
+    <div class="container">
+      <div class="meta-label meta-label--accent" style="margin-bottom: 0.85rem;">
+        Full-Text Index &middot; Investigations, Timeline, Primary Documents
+      </div>
+      <h1 class="article-title" style="max-width: 22ch;">SEARCH ARCHIVE</h1>
+      <p class="article-standfirst" style="margin-bottom: 0;">
+        Search across names, events, articles, political institutions, documents, and dates.
+      </p>
+    </div>
+  </section>
+
+  <section class="investigations-band">
+    <div class="container" style="max-width: 980px;">
+      <form id="full-search-form" class="search-input-row" role="search" style="margin-bottom: 1rem;">
+        <label for="full-search-input" class="sr-only">Search query</label>
+        <input
+          id="full-search-input"
+          name="q"
+          type="search"
+          placeholder="Search e.g. Supreme Court, Helle Lyng, 2026-12-01, Electoral Bonds..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-editorial btn-editorial--accent">Search</button>
+      </form>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; align-items: center;">
+        <span class="meta-label" style="margin-right: 0.25rem;">Quick queries:</span>
+        {[
+          'Supreme Court',
+          'Helle Lyng',
+          'Delimitation',
+          'Hardeep Singh Puri',
+          'Cockroach Janta Party',
+          'Karan Thapar',
+          'Electoral Bonds',
+          'Demonetisation',
+        ].map((term) => (
+          <button type="button" class="filter-btn" data-quick-query={term}>
+            {term}
+          </button>
+        ))}
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter search results by record type">
+        <button type="button" class="filter-btn is-active" data-search-type="All">All Records</button>
+        <button type="button" class="filter-btn" data-search-type="Investigation">Investigations</button>
+        <button type="button" class="filter-btn" data-search-type="Timeline Event">Timeline Events</button>
+        <button type="button" class="filter-btn" data-search-type="Primary Document">Primary Documents</button>
+      </div>
+
+      <div id="search-status" class="meta-label" style="margin-bottom: 1.25rem;">
+        Enter a name, institution, event, date, or keyword above to query the archive.
+      </div>
+
+      <div id="search-results-container"></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  interface SearchDocument {
+    id: string;
+    type: 'Investigation' | 'Timeline Event' | 'Primary Document';
+    title: string;
+    url: string;
+    date: string;
+    category: string;
+    excerpt: string;
+    keywords: string[];
+    content: string;
+  }
+
+  const form = document.getElementById('full-search-form') as HTMLFormElement | null;
+  const input = document.getElementById('full-search-input') as HTMLInputElement | null;
+  const statusEl = document.getElementById('search-status');
+  const container = document.getElementById('search-results-container');
+  const typeBtns = document.querySelectorAll<HTMLButtonElement>('[data-search-type]');
+  const quickBtns = document.querySelectorAll<HTMLButtonElement>('[data-quick-query]');
+
+  let indexData: SearchDocument[] | null = null;
+  let activeType = 'All';
+
+  async function ensureIndex(): Promise<SearchDocument[]> {
+    if (indexData) return indexData;
+    const res = await fetch('/search-index.json');
+    if (!res.ok) return [];
+    indexData = (await res.json()) as SearchDocument[];
+    return indexData;
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function highlightPhrase(text: string, query: string): string {
+    const safe = escapeHtml(text);
+    const trimmed = query.trim();
+    if (!trimmed) return safe;
+    const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(${escaped})`, 'ig');
+    return safe.replace(regex, '<mark>$1</mark>');
+  }
+
+  function buildExcerpt(doc: SearchDocument, query: string): string {
+    const q = query.trim().toLowerCase();
+    const combined = `${doc.excerpt} ${doc.content}`;
+    const pos = combined.toLowerCase().indexOf(q);
+    if (pos === -1) return doc.excerpt;
+    const start = Math.max(0, pos - 90);
+    const end = Math.min(combined.length, pos + q.length + 170);
+    const pre = start > 0 ? '...' : '';
+    const post = end < combined.length ? '...' : '';
+    return `${pre}${combined.slice(start, end)}${post}`;
+  }
+
+  function scoreDoc(doc: SearchDocument, q: string): number {
+    let score = 0;
+    if (doc.title.toLowerCase().includes(q)) score += 10;
+    if (doc.keywords.some((k) => k.toLowerCase().includes(q))) score += 6;
+    if (doc.date.toLowerCase().includes(q)) score += 5;
+    if (doc.excerpt.toLowerCase().includes(q)) score += 4;
+    if (doc.content.toLowerCase().includes(q)) score += 1;
+    return score;
+  }
+
+  async function executeSearch(rawQuery: string) {
+    if (!statusEl || !container) return;
+    const query = rawQuery.trim();
+    const qLower = query.toLowerCase();
+
+    if (qLower.length < 2) {
+      statusEl.textContent = 'Enter at least 2 characters to search across the archive.';
+      container.innerHTML = '';
+      return;
+    }
+
+    const docs = await ensureIndex();
+    const matched = docs
+      .map((doc) => ({ doc, score: scoreDoc(doc, qLower) }))
+      .filter(({ doc, score }) => score > 0 && (activeType === 'All' || doc.type === activeType))
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.doc);
+
+    statusEl.textContent = `${matched.length} result${matched.length === 1 ? '' : 's'} matching "${query}"`;
+
+    if (matched.length === 0) {
+      container.innerHTML = `
+        <div style="border-top: 1px solid var(--border-hairline); padding-top: 1.5rem;">
+          <p style="color: var(--ink-secondary);">No matching investigations, timeline milestones, or primary documents found for <strong>${escapeHtml(query)}</strong>.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = matched
+      .map((doc) => {
+        const snippet = buildExcerpt(doc, query);
+        const external = doc.url.startsWith('http');
+        const targetAttr = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const arrow = external ? '&nearr;' : '&rarr;';
+        const matchedKeywords = doc.keywords
+          .filter((k) => k.toLowerCase().includes(qLower))
+          .slice(0, 4);
+
+        return `
+          <article style="padding-block: 1.35rem; border-top: 1px solid var(--border-hairline);">
+            <div class="meta-label" style="margin-bottom: 0.4rem;">
+              <span style="color: var(--accent-red);">${escapeHtml(doc.type)}</span>
+              &middot; ${escapeHtml(doc.category)}
+              &middot; <time>${escapeHtml(doc.date)}</time>
+            </div>
+            <h2 style="font-size: 1.45rem; line-height: 1.18; margin-bottom: 0.5rem;">
+              <a href="${escapeHtml(doc.url)}"${targetAttr} style="text-decoration: none;">
+                ${highlightPhrase(doc.title, query)} ${arrow}
+              </a>
+            </h2>
+            <p style="font-size: 0.96rem; line-height: 1.58; color: var(--ink-secondary); margin-bottom: 0.55rem; max-width: 68ch;">
+              ${highlightPhrase(snippet, query)}
+            </p>
+            ${
+              matchedKeywords.length > 0
+                ? `<div class="meta-label">Matched metadata: ${matchedKeywords
+                    .map((k) => highlightPhrase(k, query))
+                    .join(' &middot; ')}</div>`
+                : ''
+            }
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function syncUrl(query: string) {
+    const url = new URL(window.location.href);
+    if (query.trim()) {
+      url.searchParams.set('q', query.trim());
+    } else {
+      url.searchParams.delete('q');
+    }
+    window.history.replaceState({}, '', url.toString());
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input?.value ?? '';
+    syncUrl(val);
+    executeSearch(val);
+  });
+
+  input?.addEventListener('input', () => {
+    const val = input.value;
+    syncUrl(val);
+    executeSearch(val);
+  });
+
+  typeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeType = btn.getAttribute('data-search-type') || 'All';
+      typeBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      executeSearch(input?.value ?? '');
+    });
+  });
+
+  quickBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.getAttribute('data-quick-query') || '';
+      if (input) input.value = q;
+      syncUrl(q);
+      executeSearch(q);
+    });
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const initialQuery = params.get('q');
+  if (initialQuery && input) {
+    input.value = initialQuery;
+    executeSearch(initialQuery);
+  }
+</script>
