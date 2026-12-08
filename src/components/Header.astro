@@ -28,24 +28,9 @@ function isCurrent(href: string): boolean {
 ---
 
 <header class="site-header">
-  <div class="edition-strip">
-    <div class="container edition-strip__inner">
-      <div class="edition-strip__left">
-        <span class="edition-dot" aria-hidden="true"></span>
-        <span>INDEPENDENT INVESTIGATIVE ARCHIVE</span>
-        <span aria-hidden="true">&middot;</span>
-        <span>EST. 2026</span>
-      </div>
-      <div>
-        <span>ARCHIVE RECORD: 2002&ndash;DECEMBER 2026</span>
-      </div>
-    </div>
-  </div>
-
   <div class="container nav-bar">
     <a href={withBase('/')} class="masthead-link" aria-label="THE GREEDY PM Home">
       <span class="masthead-wordmark">THE GREEDY PM</span>
-      <span class="masthead-sub">Power Deserves To Be Questioned</span>
     </a>
 
     <nav class="primary-nav" aria-label="Primary Navigation">
@@ -64,44 +49,44 @@ function isCurrent(href: string): boolean {
       <div class="nav-actions">
         <button
           type="button"
-          class="search-trigger"
+          class="nav-icon-btn"
+          id="open-search-btn"
+          aria-label="Search archive"
+          title="Search archive (/)"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5" />
+            <line x1="16.5" y1="16.5" x2="21.5" y2="21.5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="nav-text-btn"
           data-theme-toggle
           aria-label="Toggle dark or light theme"
           aria-pressed="false"
         >
-          <span data-theme-label>Dark</span>
-        </button>
-        <button
-          type="button"
-          class="search-trigger"
-          id="open-search-btn"
-          aria-label="Search archive"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7.5" />
-            <line x1="16.5" y1="16.5" x2="21.5" y2="21.5" />
-          </svg>
-          <span>Search</span>
+          <span data-theme-label>DARK</span>
         </button>
       </div>
     </nav>
 
     <div class="nav-actions mobile-only-actions" style="display: none;">
-      <button
-        type="button"
-        class="search-trigger"
-        data-theme-toggle
-        aria-label="Toggle dark or light theme"
-        aria-pressed="false"
-      >
-        <span data-theme-label>Dark</span>
-      </button>
-      <a href={withBase('/search')} class="search-trigger" aria-label="Search archive">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <a href={withBase('/search')} class="nav-icon-btn" aria-label="Search archive">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
           <circle cx="11" cy="11" r="7.5" />
           <line x1="16.5" y1="16.5" x2="21.5" y2="21.5" />
         </svg>
       </a>
+      <button
+        type="button"
+        class="nav-text-btn"
+        data-theme-toggle
+        aria-label="Toggle dark or light theme"
+        aria-pressed="false"
+      >
+        <span data-theme-label>DARK</span>
+      </button>
       <button
         type="button"
         class="mobile-menu-toggle"
@@ -109,7 +94,7 @@ function isCurrent(href: string): boolean {
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
       >
-        Menu
+        MENU
       </button>
     </div>
   </div>
@@ -130,7 +115,7 @@ function isCurrent(href: string): boolean {
         ))}
         <li>
           <a href={withBase('/search')}>
-            <span>SEARCH ARCHIVE</span>
+            <span>SEARCH</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
         </li>
@@ -143,6 +128,8 @@ function isCurrent(href: string): boolean {
   @media (max-width: 860px) {
     .mobile-only-actions {
       display: flex !important;
+      align-items: center;
+      gap: 0.9rem;
     }
   }
 </style>
@@ -156,7 +143,7 @@ function isCurrent(href: string): boolean {
       toggle.setAttribute('aria-expanded', String(!expanded));
       drawer.hidden = expanded;
       drawer.classList.toggle('is-open', !expanded);
-      toggle.textContent = expanded ? 'Menu' : 'Close';
+      toggle.textContent = expanded ? 'MENU' : 'CLOSE';
     });
   }
 
@@ -166,7 +153,7 @@ function isCurrent(href: string): boolean {
     themeButtons.forEach((btn) => {
       btn.setAttribute('aria-pressed', String(isDark));
       const label = btn.querySelector('[data-theme-label]');
-      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+      if (label) label.textContent = isDark ? 'LIGHT' : 'DARK';
     });
   }
 

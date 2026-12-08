@@ -23,35 +23,17 @@ const searchIndexUrl = withBase('/search-index.json');
 
   <section class="investigations-band">
     <div class="container" style="max-width: 980px;">
-      <form id="full-search-form" class="search-input-row" role="search" style="margin-bottom: 1rem;">
+      <form id="full-search-form" class="search-input-row" role="search" style="margin-bottom: 1.5rem;">
         <label for="full-search-input" class="sr-only">Search query</label>
         <input
           id="full-search-input"
           name="q"
           type="search"
-          placeholder="Search e.g. Supreme Court, Helle Lyng, 2026-12-01, Electoral Bonds..."
+          placeholder="Search names, events, institutions, documents, dates..."
           autocomplete="off"
         />
-        <button type="submit" class="btn-editorial btn-editorial--accent">Search</button>
+        <button type="submit" class="nav-text-btn" style="color: var(--ink-primary);">Search &rarr;</button>
       </form>
-
-      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; align-items: center;">
-        <span class="meta-label" style="margin-right: 0.25rem;">Quick queries:</span>
-        {[
-          'Supreme Court',
-          'Helle Lyng',
-          'Delimitation',
-          'Hardeep Singh Puri',
-          'Cockroach Janta Party',
-          'Karan Thapar',
-          'Electoral Bonds',
-          'Demonetisation',
-        ].map((term) => (
-          <button type="button" class="filter-btn" data-quick-query={term}>
-            {term}
-          </button>
-        ))}
-      </div>
 
       <div class="filter-bar" role="group" aria-label="Filter search results by record type">
         <button type="button" class="filter-btn is-active" data-search-type="All">All Records</button>
