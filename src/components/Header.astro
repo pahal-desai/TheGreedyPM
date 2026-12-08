@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../utils/url';
+
 export interface Props {
   currentPath?: string;
 }
@@ -14,8 +16,14 @@ const navItems = [
 ];
 
 function isCurrent(href: string): boolean {
-  if (href === '/') return currentPath === '/';
-  return currentPath === href || currentPath.startsWith(`${href}/`);
+  const target = withBase(href);
+  if (href === '/') return currentPath === '/' || currentPath === target;
+  return (
+    currentPath === href ||
+    currentPath.startsWith(`${href}/`) ||
+    currentPath === target ||
+    currentPath.startsWith(`${target}/`)
+  );
 }
 ---
 
@@ -35,7 +43,7 @@ function isCurrent(href: string): boolean {
   </div>
 
   <div class="container nav-bar">
-    <a href="/" class="masthead-link" aria-label="THE GREEDY PM Home">
+    <a href={withBase('/')} class="masthead-link" aria-label="THE GREEDY PM Home">
       <span class="masthead-wordmark">THE GREEDY PM</span>
       <span class="masthead-sub">Power Deserves To Be Questioned</span>
     </a>
@@ -45,7 +53,7 @@ function isCurrent(href: string): boolean {
         {navItems.map((item) => (
           <li>
             <a
-              href={item.href}
+              href={withBase(item.href)}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
               {item.label}
@@ -88,7 +96,7 @@ function isCurrent(href: string): boolean {
       >
         <span data-theme-label>Dark</span>
       </button>
-      <a href="/search" class="search-trigger" aria-label="Search archive">
+      <a href={withBase('/search')} class="search-trigger" aria-label="Search archive">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7.5" />
           <line x1="16.5" y1="16.5" x2="21.5" y2="21.5" />
@@ -112,7 +120,7 @@ function isCurrent(href: string): boolean {
         {navItems.map((item) => (
           <li>
             <a
-              href={item.href}
+              href={withBase(item.href)}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
               <span>{item.label}</span>
@@ -121,7 +129,7 @@ function isCurrent(href: string): boolean {
           </li>
         ))}
         <li>
-          <a href="/search">
+          <a href={withBase('/search')}>
             <span>SEARCH ARCHIVE</span>
             <span aria-hidden="true">&rarr;</span>
           </a>

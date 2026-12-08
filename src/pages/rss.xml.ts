@@ -1,6 +1,7 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
+import { withBase } from '../utils/url';
 
 export async function GET(context: APIContext) {
   const investigations = (await getCollection('investigations')).sort((a, b) =>
@@ -16,7 +17,7 @@ export async function GET(context: APIContext) {
       title: inv.data.title,
       pubDate: new Date(inv.data.publishedDate),
       description: inv.data.subtitle,
-      link: `/investigations/${inv.slug}/`,
+      link: withBase(`/investigations/${inv.slug}/`),
       categories: [inv.data.category],
     })),
     customData: `<language>en-in</language>`,

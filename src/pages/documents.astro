@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { DOCUMENT_TYPES, primaryDocuments } from '../data/documents';
+import { withBase } from '../utils/url';
 
 const sortedDocs = [...primaryDocuments].sort((a, b) => b.date.localeCompare(a.date));
 ---
@@ -60,7 +61,7 @@ const sortedDocs = [...primaryDocuments].sort((a, b) => b.date.localeCompare(a.d
               <p class="doc-archive-row__desc">{doc.explanation}</p>
               <div class="meta-label">
                 Cited in:{' '}
-                <a href={`/investigations/${doc.relatedInvestigationSlug}`} style="color: var(--ink-primary);">
+                <a href={withBase(`/investigations/${doc.relatedInvestigationSlug}`)} style="color: var(--ink-primary);">
                   {doc.relatedInvestigationTitle} &rarr;
                 </a>
               </div>

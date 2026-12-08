@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
 ---
 
 <BaseLayout title="Record Not Found" currentPath="/404">
@@ -16,9 +17,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         index of investigations or query the search archive below.
       </p>
       <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
-        <a href="/" class="btn-editorial btn-editorial--accent">Return to Front Page &rarr;</a>
-        <a href="/investigations" class="btn-editorial">All Investigations</a>
-        <a href="/search" class="btn-editorial">Search Archive</a>
+        <a href={withBase('/')} class="btn-editorial btn-editorial--accent">Return to Front Page &rarr;</a>
+        <a href={withBase('/investigations')} class="btn-editorial">All Investigations</a>
+        <a href={withBase('/search')} class="btn-editorial">Search Archive</a>
       </div>
     </div>
   </section>

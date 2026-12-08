@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { timelineEntries } from '../data/timeline';
 import { primaryDocuments } from '../data/documents';
+import { withBase } from '../utils/url';
 
 export interface SearchDocument {
   id: string;
@@ -44,7 +45,7 @@ export const GET: APIRoute = async () => {
       id: `inv-${inv.slug}`,
       type: 'Investigation',
       title: inv.data.title,
-      url: `/investigations/${inv.slug}`,
+      url: withBase(`/investigations/${inv.slug}`),
       date: inv.data.publishedDate,
       category: inv.data.category,
       excerpt: inv.data.subtitle,
@@ -63,7 +64,7 @@ export const GET: APIRoute = async () => {
       id: tl.id,
       type: 'Timeline Event',
       title: tl.title,
-      url: `/investigations/${tl.investigationSlug}`,
+      url: withBase(`/investigations/${tl.investigationSlug}`),
       date: tl.displayDate,
       category: tl.category,
       excerpt: tl.summary,

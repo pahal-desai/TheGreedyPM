@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
 
 const investigations = (await getCollection('investigations')).sort((a, b) => {
   const orderA = a.data.featuredOrder ?? 999;
@@ -65,7 +66,7 @@ const categories = [
 
             <div>
               <h2 class="editorial-item__title">
-                <a href={`/investigations/${item.slug}`}>{item.data.title}</a>
+                <a href={withBase(`/investigations/${item.slug}`)}>{item.data.title}</a>
               </h2>
               <p class="editorial-item__desc">{item.data.subtitle}</p>
             </div>

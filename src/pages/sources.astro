@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
 
 const investigations = await getCollection('investigations');
 
@@ -95,7 +96,7 @@ const sourceTypes = Array.from(new Set(consolidatedSources.map((s) => s.sourceTy
                 {src.citedIn.map((c, idx) => (
                   <>
                     {idx > 0 && ' · '}
-                    <a href={`/investigations/${c.slug}`} style="color: var(--ink-primary);">
+                    <a href={withBase(`/investigations/${c.slug}`)} style="color: var(--ink-primary);">
                       {c.title}
                     </a>
                   </>

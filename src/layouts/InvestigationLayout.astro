@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import DocumentaryFigure from '../components/DocumentaryFigure.astro';
 import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../utils/url';
 
 export interface HeadingItem {
   depth: number;
@@ -196,7 +197,7 @@ const sourceById = new Map(data.sources.map((s) => [s.id, s]));
                   {rel.data.publishedDate}
                 </div>
                 <h3>
-                  <a href={`/investigations/${rel.slug}`}>{rel.data.title}</a>
+                  <a href={withBase(`/investigations/${rel.slug}`)}>{rel.data.title}</a>
                 </h3>
                 <p>{rel.data.subtitle}</p>
               </article>

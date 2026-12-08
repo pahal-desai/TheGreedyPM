@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DocumentaryFigure from '../components/DocumentaryFigure.astro';
+import { withBase } from '../utils/url';
 
 const allInvestigations = await getCollection('investigations');
 
@@ -61,7 +62,7 @@ const latestInvestigations = allInvestigations
             {flagship?.data.category ?? 'Political accountability'}
           </div>
           <h2 id="featured-heading" class="featured-headline">
-            <a href="/investigations/who-watches-the-people-in-power">
+            <a href={withBase('/investigations/who-watches-the-people-in-power')}>
               WHO WATCHES THE PEOPLE IN POWER?
             </a>
           </h2>
@@ -86,7 +87,7 @@ const latestInvestigations = allInvestigations
             conclusions, named allegations, and formal government defences.
           </p>
 
-          <a href="/investigations/who-watches-the-people-in-power" class="btn-editorial btn-editorial--accent">
+          <a href={withBase('/investigations/who-watches-the-people-in-power')} class="btn-editorial btn-editorial--accent">
             Read the Flagship Investigation &rarr;
           </a>
         </div>
@@ -135,7 +136,7 @@ const latestInvestigations = allInvestigations
             Latest Investigations
           </h2>
         </div>
-        <a href="/investigations" class="meta-label" style="color: var(--ink-primary);">
+        <a href={withBase('/investigations')} class="meta-label" style="color: var(--ink-primary);">
           View Full Archive ({allInvestigations.length}) &rarr;
         </a>
       </div>
@@ -152,7 +153,7 @@ const latestInvestigations = allInvestigations
 
             <div>
               <h3 class="editorial-item__title">
-                <a href={`/investigations/${item.slug}`}>{item.data.title}</a>
+                <a href={withBase(`/investigations/${item.slug}`)}>{item.data.title}</a>
               </h3>
               <p class="editorial-item__desc">{item.data.subtitle}</p>
             </div>
@@ -185,7 +186,7 @@ const latestInvestigations = allInvestigations
         <div class="archive-col">
           <div class="meta-label">01 &middot; Chronology</div>
           <h3 style="font-size: 1.4rem; margin-top: 0.45rem;">
-            <a href="/timeline" style="text-decoration: none;">2002&ndash;2026 Timeline &rarr;</a>
+            <a href={withBase('/timeline')} style="text-decoration: none;">2002&ndash;2026 Timeline &rarr;</a>
           </h3>
           <p>
             Chronological index of judicial orders, parliamentary votes, student mobilisations,
@@ -196,7 +197,7 @@ const latestInvestigations = allInvestigations
         <div class="archive-col">
           <div class="meta-label">02 &middot; Primary Sources</div>
           <h3 style="font-size: 1.4rem; margin-top: 0.45rem;">
-            <a href="/documents" style="text-decoration: none;">Document Library &rarr;</a>
+            <a href={withBase('/documents')} style="text-decoration: none;">Document Library &rarr;</a>
           </h3>
           <p>
             Direct references to Supreme Court judgments, Constitution Amendment bills, US DOJ
@@ -207,7 +208,7 @@ const latestInvestigations = allInvestigations
         <div class="archive-col">
           <div class="meta-label">03 &middot; Editorial Standards</div>
           <h3 style="font-size: 1.4rem; margin-top: 0.45rem;">
-            <a href="/about" style="text-decoration: none;">Charter &amp; Methodology &rarr;</a>
+            <a href={withBase('/about')} style="text-decoration: none;">Charter &amp; Methodology &rarr;</a>
           </h3>
           <p>
             How THE GREEDY PM distinguishes corroborated facts from unverified claims, attributes

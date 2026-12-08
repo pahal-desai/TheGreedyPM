@@ -1,4 +1,7 @@
 ---
+import { withBase } from '../utils/url';
+const searchActionUrl = withBase('/search');
+const searchIndexUrl = withBase('/search-index.json');
 ---
 
 <dialog id="archive-search-dialog" class="search-modal" aria-labelledby="search-modal-title">
@@ -12,7 +15,7 @@
   </div>
 
   <div class="search-modal__body">
-    <form action="/search" method="get" class="search-input-row" role="search">
+    <form action={searchActionUrl} method="get" class="search-input-row" role="search">
       <label for="modal-search-input" class="sr-only">Search archive</label>
       <input
         id="modal-search-input"
@@ -32,6 +35,10 @@
   </div>
 </dialog>
 
+<script define:vars={{ searchIndexUrl }}>
+  // searchIndexUrl injected at build time
+  window.__TGPM_SEARCH_INDEX_URL = searchIndexUrl;
+</script>
 <script>
   interface SearchItem {
     id: string;
@@ -57,7 +64,8 @@
   async function loadIndex(): Promise<SearchItem[]> {
     if (indexCache) return indexCache;
     try {
-      const res = await fetch('/search-index.json');
+      const idxUrl = (window as unknown as { __TGPM_SEARCH_INDEX_URL?: string }).__TGPM_SEARCH_INDEX_URL || '/search-index.json';
+      const res = await fetch(idxUrl);
       if (!res.ok) return [];
       indexCache = (await res.json()) as SearchItem[];
       return indexCache;
