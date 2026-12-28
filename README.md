@@ -28,7 +28,7 @@ I have used ai for a few things:-
 5. and finally, AI has been used to arrange the required all the files according to their catagories.
 
 ## Screenshots
-![homescreen](screensots/homescreen.png)
+![homescreen](screenshots/homescreen.png)
 ![investigations](screenshots/investigations.png)
 ![sources](screenshots/sources.png)
 ![timeline](screenshots/timeline.png)
